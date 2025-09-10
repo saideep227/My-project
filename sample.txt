@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3D Bus Model with Three.js</title>
+  <style>
+    body { margin: 0; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+  // Scene setup
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xa0a0a0);
+
+  // Camera setup
+  const camera = new THREE.PerspectiveCamera(
+    75, window.innerWidth / window.innerHeight, 0.1, 1000
+  );
+  camera.position.set(0, 5, 15);
+
+  // Renderer setup
+  const renderer = new THREE.WebGLRenderer({antialias: true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+  scene.add(ambientLight);
+  const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+  directionalLight.position.set(10, 20, 10);
+  scene.add(directionalLight);
+
+  // Bus Body
+  const busBodyGeometry = new THREE.BoxGeometry(10, 3, 3);
+  const busBodyMaterial = new THREE.MeshPhongMaterial({color: 0x1565c0});
+  const busBody = new THREE.Mesh(busBodyGeometry, busBodyMaterial);
+  busBody.position.y = 1.5;
+  scene.add(busBody);
+
+  // Bus Roof
+  const roofGeometry = new THREE.BoxGeometry(10, 0.5, 3);
+  const roofMaterial = new THREE.MeshPhongMaterial({color: 0x90caf9});
+  const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+  roof.position.y = 3.25;
+  scene.add(roof);
+
+  // Windows
+  const windowGeometry = new THREE.BoxGeometry(2, 1, 0.1);
+  const windowMaterial = new THREE.MeshPhongMaterial({color: 0xb3e5fc});
+  for (let i = -3; i <= 3; i += 2) {
+    const window1 = new THREE.Mesh(windowGeometry, windowMaterial);
+    window1.position.set(i, 2.2, 1.55);
+    scene.add(window1);
+
+    const window2 = new THREE.Mesh(windowGeometry, windowMaterial);
+    window2.position.set(i, 2.2, -1.55);
+    scene.add(window2);
+  }
+
+  // Wheels
+  const wheelGeometry = new THREE.CylinderGeometry(0.7, 0.7, 1, 32);
+  const wheelMaterial = new THREE.MeshPhongMaterial({color: 0x212121});
+  function createWheel(x, z) {
+    const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.set(x, 0.7, z);
+    scene.add(wheel);
+  }
+  createWheel(-4, 1.5);
+  createWheel(-4, -1.5);
+  createWheel(4, 1.5);
+  createWheel(4, -1.5);
+
+  // Animation loop
+  function animate() {
+    requestAnimationFrame(animate);
+    busBody.rotation.y += 0.005;
+    roof.rotation.y += 0.005;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // Responsive resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+</body>
+</html>
